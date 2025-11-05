@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JavaScript Clock</title>
+  <style>
+    :root {
+      --bg: #f0f0f0;
+      --text: #222;
+      --accent: #007bff;
+    }
+
+    body.dark {
+      --bg: #121212;
+      --text: #f9f9f9;
+      --accent: #00bcd4;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .clock-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .digital-clock {
+      font-size: 3rem;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+
+    .analog-clock {
+      width: 200px;
+      height: 200px;
+      border: 6px solid var(--accent);
+      border-radius: 50%;
+      position: relative;
+      display: none;
+    }
+
+    .analog-clock .hand {
+      position: absolute;
+      width: 50%;
+      height: 2px;
+      background: var(--text);
+      top: 50%;
+      transform-origin: 100%;
+      transform: rotate(90deg);
+      transition: all 0.05s ease-in-out;
+    }
+
+    .analog-clock .center {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: var(--accent);
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .controls {
+      margin-top: 15px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    button, select {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    button:hover, select:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    select {
+      background: var(--bg);
+    }
+
+    .face1 { border-color: var(--accent); }
+    .face2 { border-color: gold; }
+    .face3 { border-color: limegreen; }
+  </style>
+</head>
+<body>
+  <h1>🕒 JavaScript Clock</h1>
+  <div class="clock-container">
+    <div id="digitalClock" class="digital-clock"></div>
+    <div id="analogClock" class="analog-clock face1">
+      <div class="hand" id="hour"></div>
+      <div class="hand" id="minute"></div>
+      <div class="hand" id="second"></div>
+      <div class="center"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="toggleMode">🌞 Dark Mode</button>
+    <button id="toggleClock">Switch to Analog</button>
+    <select id="faceSelect">
+      <option value="face1">Blue Face</option>
+      <option value="face2">Gold Face</option>
+      <option value="face3">Green Face</option>
+    </select>
+  </div>
+
+  <script>
+    const digitalClock = document.getElementById("digitalClock");
+    const analogClock = document.getElementById("analogClock");
+    const hourHand = document.getElementById("hour");
+    const minuteHand = document.getElementById("minute");
+    const secondHand = document.getElementById("second");
+    const toggleMode = document.getElementById("toggleMode");
+    const toggleClock = document.getElementById("toggleClock");
+    const faceSelect = document.getElementById("faceSelect");
+
+    let isDark = false;
+    let showDigital = true;
+
+    function updateClock() {
+      const now = new Date();
+      const h = now.getHours();
+      const m = now.getMinutes();
+      const s = now.getSeconds();
+
+      // Digital Clock
+      const formatted =
+        (h < 10 ? "0" + h : h) + ":" +
+        (m < 10 ? "0" + m : m) + ":" +
+        (s < 10 ? "0" + s : s);
+      digitalClock.textContent = formatted;
+
+      // Analog Clock
+      const hourDeg = (h % 12) * 30 + m / 2;
+      const minuteDeg = m * 6;
+      const secondDeg = s * 6;
+
+      hourHand.style.transform = `rotate(${hourDeg}deg)`;
+      minuteHand.style.transform = `rotate(${minuteDeg}deg)`;
+      secondHand.style.transform = `rotate(${secondDeg}deg)`;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Dark Mode
+    toggleMode.addEventListener("click", () => {
+      isDark = !isDark;
+      document.body.classList.toggle("dark", isDark);
+      toggleMode.textContent = isDark ? "🌙 Bright Mode" : "🌞 Dark Mode";
+    });
+
+    // Switch Clock
+    toggleClock.addEventListener("click", () => {
+      showDigital = !showDigital;
+      digitalClock.style.display = showDigital ? "block" : "none";
+      analogClock.style.display = showDigital ? "none" : "block";
+      toggleClock.textContent = showDigital ? "Switch to Analog" : "Switch to Digital";
+    });
+
+    // Change Clock Face
+    faceSelect.addEventListener("change", (e) => {
+      analogClock.className = "analog-clock " + e.target.value;
+    });
+  </script>
+</body>
+</html>
